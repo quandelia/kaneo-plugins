@@ -1,0 +1,39 @@
+name: Check
+
+on:
+  push:
+    branches: [development, production]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check, build and pack
+        run: npm pack --foreground-scripts --pack-destination "$RUNNER_TEMP"
+      - name: Verify the installed package
+        run: |
+          mkdir "$RUNNER_TEMP/host"
+          cd "$RUNNER_TEMP/host"
+          npm install --ignore-scripts --no-save "$RUNNER_TEMP"/quandelia-kaneo-portfolio-*.tgz
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import portfolio from "@quandelia/kaneo-portfolio";
+          import server from "@quandelia/kaneo-portfolio/server";
+          assert.equal(portfolio().kind, "kaneo-plugin");
+          assert.equal(server.kind, "kaneo-server");
+          JS
+          KANEO_API_URL=http://127.0.0.1:18185 KANEO_API_KEY=offline \
+            node_modules/.bin/kaneo-portfolio mcp </dev/null

@@ -1,0 +1,46 @@
+name: kaneo-portfolio-preview
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: kaneo
+      POSTGRES_USER: kaneo
+      POSTGRES_PASSWORD: ${PREVIEW_PASSWORD:?Set a fresh password for this preview}
+    volumes:
+      - preview-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kaneo", "-d", "kaneo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  kaneo:
+    build:
+      context: https://github.com/usekaneo/kaneo.git#61cd1b301a78a15abe322bfccdbdbc4931208438
+      dockerfile: Dockerfile.kaneo
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PREVIEW_PORT:-18184}:5173"
+    environment:
+      KANEO_CLIENT_URL: http://127.0.0.1:${PREVIEW_PORT:-18184}
+      KANEO_CONFIG: /kaneo/kaneo.config.mjs
+      AUTH_SECRET: ${PREVIEW_AUTH_SECRET:?Set a fresh auth secret for this preview}
+      POSTGRES_PASSWORD: ${PREVIEW_PASSWORD:?Set a fresh password for this preview}
+    volumes:
+      - ./package.json:/kaneo/portfolio/package.json:ro
+      - ./dist:/kaneo/portfolio/dist:ro
+    configs:
+      - source: plugin
+        target: /kaneo/kaneo.config.mjs
+
+configs:
+  plugin:
+    content: |
+      import portfolio from "./portfolio/dist/index.js";
+      export default { plugins: [portfolio()] };
+
+volumes:
+  preview-data:

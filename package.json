@@ -1,0 +1,85 @@
+{
+  "name": "@quandelia/kaneo-portfolio",
+  "version": "0.1.0",
+  "description": "Compare projects in a Kaneo workspace by topic, track status and notes, and write a Markdown overview for each project.",
+  "author": "Quandelia",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quandelia/kaneo-portfolio.git"
+  },
+  "homepage": "https://github.com/quandelia/kaneo-portfolio#readme",
+  "bugs": {
+    "url": "https://github.com/quandelia/kaneo-portfolio/issues"
+  },
+  "type": "module",
+  "keywords": [
+    "kaneo-plugin",
+    "kaneo",
+    "portfolio",
+    "mcp",
+    "project-management"
+  ],
+  "engines": {
+    "node": ">=24",
+    "kaneo": "2.50.0"
+  },
+  "bin": {
+    "kaneo-portfolio": "dist/mcp/index.js"
+  },
+  "kaneo": {
+    "id": "kaneo-portfolio",
+    "name": "Portfolio"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": "./dist/server.js",
+    "./web": "./dist/web/index.js"
+  },
+  "files": [
+    "dist",
+    "docs/portfolio.png",
+    "NOTICE.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "kaneo-plugin build --human && tsc -p tsconfig.mcp.json",
+    "prepack": "npm run check",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "format": "oxfmt --write src tests vite.config.ts",
+    "lint": "oxlint --deny-warnings src tests vite.config.ts && oxfmt --check src tests vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:integration": "node --test tests/*.integration.mjs"
+  },
+  "devDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@dnd-kit/core": "6.3.1",
+    "@kaneo/plugin-sdk": "file:vendor/kaneo-plugin-sdk-0.1.0.tgz",
+    "@tanstack/react-query": "^5.103.2",
+    "@types/node": "^24",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19",
+    "hono": "^4.13.14",
+    "lucide-react": "^1.62.0",
+    "oxfmt": "0.78.0",
+    "oxlint": "^1.93.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-markdown": "^10",
+    "tsx": "^4.20.0",
+    "typescript": "7.0.2",
+    "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "@kaneo/mcp": "0.1.14",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  }
+}
