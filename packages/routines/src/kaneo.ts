@@ -165,9 +165,11 @@ export async function checklist(
         row.period = entry.value;
     }
   }
+  const workflow = [...columns.values()];
   return {
     rows: [...rows.values()],
     field: field.state,
-    canComplete: !!destination([...columns.values()]),
+    canComplete: !!destination(workflow),
+    canReopen: !!destination(workflow, false),
   };
 }

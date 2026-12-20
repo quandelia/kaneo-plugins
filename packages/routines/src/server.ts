@@ -2,7 +2,13 @@ import { defineServer, type PluginEnv } from "@kaneo/plugin-sdk/server";
 import { bodyLimit } from "hono/body-limit";
 import type { MiddlewareHandler } from "hono";
 import { checklist, client, periodField } from "./kaneo.js";
-import { destination, fieldName, label, validPeriod } from "./model.js";
+import {
+  destination,
+  fieldName,
+  label,
+  noOpenColumn,
+  validPeriod,
+} from "./model.js";
 
 /*
  * Project and task guards resolve the real workspace. Match the URL
@@ -106,15 +112,24 @@ export default defineServer({
 
     /*
      * Read Repeat immediately before the single native status change.
-     * Never clear a rule, choose an arbitrary final status or reopen a task.
+     * Explicit actions make retries safe if the card has already moved.
      */
-    routes.put(`${task}/complete`, edit, scope, routine, async (c) => {
+    const transition = `${task}/:action{complete|reopen}` as const;
+    routes.put(transition, edit, scope, routine, async (c) => {
       const { projectId, taskId } = c.req.param();
       const api = client(c);
       const columns = await api<Column[]>("column/" + projectId);
-      const status = destination(columns);
+      const completed = c.req.param("action") === "complete";
+      const status = destination(columns, completed);
       if (!status)
-        return c.json({ message: "Choose the final column in Kaneo." }, 409);
+        return c.json(
+          {
+            message: completed
+              ? "Choose the final column in Kaneo."
+              : noOpenColumn,
+          },
+          409,
+        );
       const current = await api<Task>("task/" + taskId);
       if (
         current.id !== taskId ||
@@ -131,18 +146,17 @@ export default defineServer({
           },
           409,
         );
-      if (
-        !columns.some(
-          (col) =>
-            col.isFinal &&
-            (current.columnId
-              ? current.columnId === col.id
-              : current.status === col.slug),
-        )
-      ) {
+      const isFinal = columns.some(
+        (col) =>
+          col.isFinal &&
+          (current.columnId
+            ? current.columnId === col.id
+            : current.status === col.slug),
+      );
+      if (isFinal !== completed) {
         await api("task/status/" + taskId, "PUT", { status });
       }
-      return c.json({ completed: true });
+      return c.json({ completed });
     });
   },
 });

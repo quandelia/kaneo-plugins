@@ -23,14 +23,20 @@ export type Checklist = {
   rows: Routine[];
   field: "ready" | "missing" | "conflict";
   canComplete: boolean;
+  canReopen: boolean;
 };
 
 type Column = { slug: string; isFinal: boolean };
 
-export function destination(columns: Column[]) {
-  const finals = columns.filter((c) => c.isFinal);
+export const noOpenColumn = "Reopening requires a non-final column in Kaneo.";
+
+// Kaneo returns columns in board order. Only reopening allows a fallback.
+export function destination(columns: Column[], complete = true) {
+  const candidates = columns.filter((c) => c.isFinal === complete);
+  const preferred = complete ? "done" : "to-do";
   const target =
-    finals.length === 1 ? finals[0] : finals.find((c) => c.slug === "done");
+    candidates.find((c) => c.slug === preferred) ??
+    (!complete || candidates.length === 1 ? candidates[0] : undefined);
   if (!target || columns.filter((c) => c.slug === target.slug).length !== 1)
     return null;
   return target.slug;

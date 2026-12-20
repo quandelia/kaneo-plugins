@@ -9,14 +9,23 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Pencil } from "lucide-react";
 import { useState, useEffect } from "react";
-import { periods } from "./model.js";
+import { noOpenColumn, periods } from "./model.js";
 import { PeriodEditor } from "./PeriodEditor.js";
 import { useChecklist, type Row } from "./queries.js";
 import { formatDate, groupRows } from "./views.js";
 import "./web.css";
 
+function disabledReason(row: Row, writable: boolean, pending: boolean) {
+  if (row.repeating) return "Repeat is on. Manage this series in Kaneo.";
+  if (!writable) return "Read only";
+  if (row.completed && !row.canReopen) return noOpenColumn;
+  if (!row.completed && !row.canComplete)
+    return "Choose the final column in Kaneo.";
+  return pending ? "Saving changes…" : "";
+}
+
 /*
- * Both views act on the same task. Completed rows are read-only here.
+ * Both views use the refreshed native task state after each write.
  */
 function Checklist() {
   const [now, setNow] = useState(() => new Date());
@@ -65,7 +74,7 @@ function Checklist() {
     mutationFn: ({ row, value }: { row: Row; value?: string }) => {
       const path = row.path + "/tasks/" + encodeURIComponent(row.id);
       return value === undefined
-        ? plugin.put(path + "/complete")
+        ? plugin.put(path + (row.completed ? "/reopen" : "/complete"))
         : plugin.put(path + "/period", { period: value });
     },
     onSuccess: () => edit(null),
@@ -81,15 +90,12 @@ function Checklist() {
   });
 
   function taskRow(row: Row) {
-    const reason = row.completed
-      ? "Completed"
-      : row.repeating
-        ? "Repeat is on. Manage this series in Kaneo."
-        : !permissions?.updateTasks
-          ? "Read only"
-          : !row.canComplete
-            ? "Choose the final column in Kaneo."
-            : "";
+    const action = row.completed ? "Reopen" : "Complete";
+    const reason = disabledReason(
+      row,
+      !!permissions?.updateTasks,
+      change.isPending,
+    );
     const fieldIssue =
       row.field === "conflict"
         ? "Check the Routine period field in project settings."
@@ -101,9 +107,9 @@ function Checklist() {
         <input
           type="checkbox"
           checked={row.completed}
-          title={reason || "Complete task"}
-          aria-label={"Complete " + row.title}
-          disabled={!!reason || change.isPending}
+          title={reason || action + " task"}
+          aria-label={action + " " + row.title + (reason ? ". " + reason : "")}
+          disabled={!!reason}
           onChange={() => change.mutate({ row })}
         />
         <button className="kr-open" onClick={() => open(row.id)}>

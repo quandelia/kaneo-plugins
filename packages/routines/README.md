@@ -4,14 +4,14 @@ See existing tasks labeled **Recurring obligation** in one workspace checklist. 
 
 - **By period** uses a native, optional **Routine period** text field. Use **Set period** or the pencil to assign, change or clear a value such as `Q4 2026` or `Annual 2026`. A Q4 filing due in January stays in Q4. Missing or invalid values appear under **Unassigned** in every period.
 - **Upcoming** groups due dates by week or month in your local time. Choose 1–52 weeks starting today, with six weeks selected initially. Overdue tasks appear first. Undated tasks remain in By period. **Show completed** works in both views.
-- A checkbox moves one task to its final column. If several columns are final, Routines uses a unique final `done` column. For ambiguous workflows, completed tasks or tasks with **Repeat** enabled, use the native card. Routines rechecks Repeat before updating status. Kaneo has separate read and update calls, so avoid changing Repeat concurrently with completion.
+- A checkbox moves one task to its final column. If several columns are final, Routines uses a unique final `done` column. With **Show completed** on, uncheck a task to reopen the same card in the non-final `to-do` column or the first non-final column in board order. If no suitable column exists or **Repeat** is on, use the native card. Routines rechecks Repeat before updating status. Kaneo has separate read and update calls, so avoid changing Repeat while checking or unchecking a task.
 - To hide routines on a regular Tasks board, use **Labels → exclude → Recurring obligation** there. Routines leaves board settings alone.
 
 ## Installation
 
 Use Node.js 24+ and the [Kaneo nightly at 61cd1b3](https://github.com/usekaneo/kaneo/commit/61cd1b301a78a15abe322bfccdbdbc4931208438). Its external plugin loader reports version 2.50.0.
 
-In the directory mounted at `/kaneo`, run `npm install --save-exact --ignore-scripts @quandelia/kaneo-routines@0.1.0`. Add the import and append the plugin to the existing list in `kaneo.config.mjs`.
+In the directory mounted at `/kaneo`, run `npm install --save-exact --ignore-scripts @quandelia/kaneo-routines@0.1.1`. Add the import and append the plugin to the existing list in `kaneo.config.mjs`.
 
 ```js
 import routines from "@quandelia/kaneo-routines";

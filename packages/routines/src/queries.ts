@@ -9,12 +9,11 @@ import type { Checklist, Routine } from "./model.js";
 
 type Project = { id: string; name: string; slug: string };
 type Capabilities = { updateTasks: boolean; updateProjects: boolean };
-export type Row = Routine & {
-  project: Project;
-  field: Checklist["field"];
-  canComplete: boolean;
-  path: string;
-};
+export type Row = Routine &
+  Omit<Checklist, "rows"> & {
+    project: Project;
+    path: string;
+  };
 const policy = { retry: false, gcTime: 0 } as const;
 
 /*
@@ -61,6 +60,7 @@ export function useChecklist(selected: string) {
       ...source,
       field: data.field,
       canComplete: data.canComplete,
+      canReopen: data.canReopen,
     }));
   });
   return {

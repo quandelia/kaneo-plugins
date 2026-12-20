@@ -87,3 +87,18 @@ test("use a unique final destination and reject ambiguous slugs", () => {
   assert.equal(destination([final, { ...final, slug: "cancelled" }]), null);
   assert.equal(destination([final, { ...final, isFinal: false }]), null);
 });
+
+test("reopen prefers to-do, then the first non-final column in board order", () => {
+  const review = { slug: "review", isFinal: false };
+  const draft = { slug: "draft", isFinal: false };
+  const todo = { slug: "to-do", isFinal: false };
+  const final = { slug: "shipped", isFinal: true };
+  assert.equal(destination([review, final, todo], false), "to-do");
+  assert.equal(destination([final, review, draft], false), "review");
+  assert.equal(
+    destination([{ ...todo, isFinal: true }, draft], false),
+    "draft",
+  );
+  assert.equal(destination([final], false), null);
+  assert.equal(destination([review, review], false), null);
+});
