@@ -8,6 +8,21 @@ export function validPeriod(value: unknown): value is string {
   );
 }
 
+export type Project = {
+  id: string;
+  name: string;
+  slug: string;
+  statistics: { totalTasks: number };
+};
+
+export function selectedProject(projects: Project[], saved: string | null) {
+  return (
+    projects.find((project) => project.id === saved) ??
+    projects.find((project) => project.statistics.totalTasks > 0) ??
+    projects[0]
+  );
+}
+
 export type Routine = {
   id: string;
   projectId: string;

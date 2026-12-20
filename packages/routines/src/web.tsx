@@ -38,7 +38,6 @@ function Checklist() {
     );
     return () => clearTimeout(timer);
   }, [now]);
-  const [selected, select] = useState("");
   const [completed, showCompleted] = useState(false);
   const [upcoming, setUpcoming] = useState(false);
   const [year, setYear] = useState(now.getFullYear());
@@ -47,8 +46,16 @@ function Checklist() {
   const [group, setGroup] = useState<"Week" | "Month">("Week");
   const [editing, edit] = useState<Row | null>(null);
   const { weekStartsOn } = usePreferences();
-  const { projects, permissions, rows, loading, error, retry } =
-    useChecklist(selected);
+  const {
+    projects,
+    selected,
+    select,
+    permissions,
+    rows,
+    loading,
+    error,
+    retry,
+  } = useChecklist();
   const groups = groupRows(
     rows,
     upcoming
@@ -117,7 +124,6 @@ function Checklist() {
             <span className={row.completed ? "kr-done" : undefined}>
               {row.title}
             </span>
-            {!selected && <small>{row.project.name}</small>}
             {row.repeating && <small title={reason}>Repeat on</small>}
           </span>
           <span className="kr-date">
@@ -158,10 +164,10 @@ function Checklist() {
           <h1>Routines</h1>
           <select
             aria-label="Project"
+            disabled={!projects.length}
             value={selected}
             onChange={(e) => select(e.target.value)}
           >
-            <option value="">All projects</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -238,8 +244,7 @@ function Checklist() {
       </header>
       {error && (
         <p role="alert">
-          Some projects could not be loaded.{" "}
-          <button onClick={retry}>Retry</button>
+          Could not load routines. <button onClick={retry}>Retry</button>
         </p>
       )}
       {groups.map(([heading, items]) => (
@@ -253,9 +258,11 @@ function Checklist() {
       {loading && <output>Loading routines…</output>}
       {!loading && !error && !groups.length && (
         <output>
-          {rows.length
-            ? "No routines match these filters."
-            : "Add the Recurring obligation label to a task to see it here."}
+          {!projects.length
+            ? "No projects available."
+            : rows.length
+              ? "No routines match these filters."
+              : "Add the Recurring obligation label to a task to see it here."}
         </output>
       )}
       {editing && (

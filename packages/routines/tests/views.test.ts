@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { destination, validPeriod, type Routine } from "../src/model.js";
+import {
+  destination,
+  selectedProject,
+  validPeriod,
+  type Routine,
+} from "../src/model.js";
 import { groupRows } from "../src/views.js";
 
 const now = new Date(2026, 11, 20, 19);
@@ -101,4 +106,25 @@ test("reopen prefers to-do, then the first non-final column in board order", () 
   );
   assert.equal(destination([final], false), null);
   assert.equal(destination([review, review], false), null);
+});
+
+test("restore only an accessible project, including an explicitly selected empty one", () => {
+  const empty = {
+    id: "empty",
+    name: "New",
+    slug: "NEW",
+    statistics: { totalTasks: 0 },
+  };
+  const active = {
+    id: "active",
+    name: "Studio",
+    slug: "STU",
+    statistics: { totalTasks: 12 },
+  };
+  const projects = [empty, active];
+  assert.equal(selectedProject(projects, null), active);
+  assert.equal(selectedProject(projects, "empty"), empty);
+  assert.equal(selectedProject(projects, "removed"), active);
+  assert.equal(selectedProject([empty], null), empty);
+  assert.equal(selectedProject([], "removed"), undefined);
 });

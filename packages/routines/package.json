@@ -1,6 +1,6 @@
 {
   "name": "@quandelia/kaneo-routines",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "View Kaneo tasks labeled Recurring obligation by explicit period or upcoming due date.",
   "author": "Quandelia",
   "license": "AGPL-3.0-only",
