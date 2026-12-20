@@ -1,0 +1,30 @@
+{
+  "name": "kaneo-plugins",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "check": "oxlint --deny-warnings tests && oxfmt --check tests && npm run check --workspaces",
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "test:integration": "bash tests/integration.sh",
+    "format": "oxfmt --write tests && npm run format --workspaces"
+  },
+  "devDependencies": {
+    "@kaneo/plugin-sdk": "file:vendor/kaneo-plugin-sdk-0.1.0.tgz",
+    "@tanstack/react-query": "^5.103.2",
+    "@types/node": "^24",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19",
+    "hono": "^4.13.14",
+    "lucide-react": "^1.62.0",
+    "oxfmt": "0.78.0",
+    "oxlint": "^1.93.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tsx": "^4.20.0",
+    "typescript": "7.0.2",
+    "vite": "^8.0.0"
+  }
+}

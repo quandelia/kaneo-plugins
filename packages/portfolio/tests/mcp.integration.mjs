@@ -3,7 +3,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { account, api } from "./instance.mjs";
+import { account, api } from "../../../tests/instance.mjs";
 
 /*
  * Exercise the shipped stdio command with keys issued by the test instance.
@@ -44,7 +44,7 @@ const doc = { markdown: "# Launch\n\nFirst preview" };
  * tool so the plugin and the host must agree on the caller's project IDs.
  */
 async function setup(t) {
-  const owner = await account();
+  const owner = await account("portfolio");
   const { call, id } = await connect(t, owner);
   const workspace = await owner.createWorkspace();
   const workspaceId = workspace.id;

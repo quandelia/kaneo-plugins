@@ -8,17 +8,7 @@ Use the official [Kaneo nightly](https://github.com/usekaneo/kaneo/pkgs/containe
 
 ## Try it locally
 
-From the repository root, use Node.js 24+, npm, OpenSSL and Docker Compose v2 with inline config support. Keep the generated `.env` private and reuse it.
-
-```sh
-npm ci --ignore-scripts
-npm run check
-if [ ! -f .env ]; then
-  (umask 077 && printf 'PREVIEW_PASSWORD=%s\nPREVIEW_AUTH_SECRET=%s\n' \
-    "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env)
-fi
-docker compose -f compose.preview.yaml up -d --wait
-```
+Follow the [shared local setup](https://github.com/quandelia/kaneo-plugins#development), then open the preview.
 
 1. Create an account and workspace in [local Kaneo](http://127.0.0.1:18184).
 2. Enable **Settings → Workspace → Plugins → Portfolio**.
@@ -100,40 +90,7 @@ Kaneo moves the project first. Portfolio then matches topics by name, ignoring c
 
 ## Development
 
-`npm run check` runs lint, formatting checks, type checks, unit tests and the build. Use `npm run format` to format code.
-
-<details>
-<summary>Preview and integration tests</summary>
-
-Stop the preview with `docker compose -f compose.preview.yaml stop`. Resume with `docker compose -f compose.preview.yaml up -d --wait`. After code changes, rebuild and reload.
-
-```sh
-npm run build
-docker compose -f compose.preview.yaml up -d --force-recreate --no-deps --wait kaneo
-```
-
-With the build and `.env` ready, start a separate Kaneo instance on port 18185. Tests create disposable accounts and API keys. The last command removes the test database.
-
-```sh
-PREVIEW_PORT=18185 docker compose -p kaneo-portfolio-checks -f compose.preview.yaml up -d --wait
-npm run test:integration
-PREVIEW_PORT=18185 docker compose -p kaneo-portfolio-checks -f compose.preview.yaml down -v
-```
-
-</details>
-
-<details>
-<summary>Rebuild the vendored SDK</summary>
-
-In the pinned Kaneo checkout, run `pnpm install --frozen-lockfile`. In `packages/plugin-sdk`, run `pnpm run build` and `npm pack --ignore-scripts`. The MIT-licensed `@kaneo/plugin-sdk@0.1.0` archive in `vendor/` is for development only.
-
-</details>
-
-## Releases
-
-Update the package version, lockfile and [changelog](CHANGELOG.md) together. Tag a reviewed commit on `production` as `vX.Y.Z`. CI checks the installed archive, stages it on npm and prepares a draft GitHub release. Approve the package on npm with 2FA before publishing the GitHub release.
-
-Report security issues through the [private reporting instructions](SECURITY.md).
+See the [shared build, test and release instructions](https://github.com/quandelia/kaneo-plugins#development). Report security issues through the [private reporting instructions](https://github.com/quandelia/kaneo-plugins/blob/production/SECURITY.md).
 
 ## License
 

@@ -25,18 +25,6 @@ Kaneo authorizes every request as the signed-in member. The plugin reads active 
 
 ## Development
 
-The MIT-licensed development SDK in `vendor` is packed from the pinned Kaneo checkout. Run `npm ci --ignore-scripts` followed by `npm run check`. To test against disposable local data on port 18186, use an unused checkout and Docker Compose.
-
-```sh
-if [ ! -f .env ]; then
-  (umask 077 && printf 'PREVIEW_PASSWORD=%s\nPREVIEW_AUTH_SECRET=%s\n' \
-    "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env)
-fi
-docker compose -f compose.preview.yaml up -d --wait
-npm run test:integration
-docker compose -f compose.preview.yaml down -v
-```
-
-Run `npm pack` to check and build a release. The first release uses the tested archive directly. After npm trusted publishing is configured, production tags of the form `vX.Y.Z` stage the checked archive for maintainer approval.
+See the [shared build, test and release instructions](https://github.com/quandelia/kaneo-plugins#development).
 
 Copyright © 2026 Quandelia. [AGPL-3.0-only](LICENSE). Dependency notices ship in the built package.

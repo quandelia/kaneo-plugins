@@ -1,4 +1,4 @@
-name: kaneo-routines-preview
+name: kaneo-plugins-preview
 
 services:
   postgres:
@@ -21,15 +21,17 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${PREVIEW_PORT:-18186}:5173"
+      - "127.0.0.1:${PREVIEW_PORT:-18184}:5173"
     environment:
-      KANEO_CLIENT_URL: http://127.0.0.1:${PREVIEW_PORT:-18186}
+      KANEO_CLIENT_URL: http://127.0.0.1:${PREVIEW_PORT:-18184}
       KANEO_CONFIG: /kaneo/kaneo.config.mjs
       AUTH_SECRET: ${PREVIEW_AUTH_SECRET:?Set a fresh auth secret for this preview}
       POSTGRES_PASSWORD: ${PREVIEW_PASSWORD:?Set a fresh password for this preview}
     volumes:
-      - ./package.json:/kaneo/routines/package.json:ro
-      - ./dist:/kaneo/routines/dist:ro
+      - ./packages/routines/package.json:/kaneo/routines/package.json:ro
+      - ./packages/routines/dist:/kaneo/routines/dist:ro
+      - ./packages/portfolio/package.json:/kaneo/portfolio/package.json:ro
+      - ./packages/portfolio/dist:/kaneo/portfolio/dist:ro
     configs:
       - source: plugin
         target: /kaneo/kaneo.config.mjs
@@ -37,8 +39,9 @@ services:
 configs:
   plugin:
     content: |
+      import portfolio from "./portfolio/dist/index.js";
       import routines from "./routines/dist/index.js";
-      export default { plugins: [routines()] };
+      export default { plugins: [portfolio(), routines()] };
 
 volumes:
   preview-data:

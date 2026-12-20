@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { fixture, api } from "./instance.mjs";
+import { fixture } from "./fixture.mjs";
+import { api } from "../../../tests/instance.mjs";
 
 test("only permitted original cards can be classified and completed", async () => {
   const { ws, owner, viewer, first, second, vat, repeat, general, secret } =

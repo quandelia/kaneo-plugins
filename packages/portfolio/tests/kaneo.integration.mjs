@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { account, api } from "./instance.mjs";
+import { account, api } from "../../../tests/instance.mjs";
 
 const topic = { id: randomUUID(), name: "Product", hidden: false };
 const cell = { status: "On track", summary: "Ready", details: "**Reviewed**" };
@@ -13,7 +13,7 @@ const note = { markdown: "x".repeat(20_000) };
  * project locations cannot affect another test, even when a write fails.
  */
 async function setup() {
-  const owner = await account();
+  const owner = await account("portfolio");
   const { send } = owner;
   const workspace = await owner.createWorkspace();
   const createProject = (slug) =>

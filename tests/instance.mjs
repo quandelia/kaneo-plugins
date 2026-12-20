@@ -4,14 +4,14 @@ import { randomUUID } from "node:crypto";
 // Use the separate Compose test stack, never the interactive preview.
 const origin = "http://127.0.0.1:18185";
 export const api = origin + "/api";
-const plugin = "/plugins/kaneo-portfolio";
 
 /*
  * Each account keeps its own session. The HTTP tests use it directly and
  * the MCP tests use it to issue a key and verify writes independently.
  */
-export async function account() {
-  const email = `portfolio-${randomUUID()}@example.invalid`;
+export async function account(name) {
+  const plugin = "/plugins/kaneo-" + name;
+  const email = `${name}-${randomUUID()}@example.invalid`;
   const cookies = new Map();
   async function request(path, method, data) {
     const response = await fetch(api + path, {
@@ -47,7 +47,7 @@ export async function account() {
 
   async function createWorkspace() {
     const { id } = await send("/auth/organization/create", "POST", {
-      name: "Portfolio test",
+      name: name + " test",
       slug: "test-" + randomUUID(),
     });
     const enable = (enabled) =>
@@ -56,7 +56,7 @@ export async function account() {
   }
 
   async function addMember(workspaceId, projectId, role = "viewer") {
-    const member = await account();
+    const member = await account(name);
     const invite = await send("/auth/organization/invite-member", "POST", {
       organizationId: workspaceId,
       role,
