@@ -4,7 +4,7 @@ Compare Kaneo projects by topic. Each project has a column and a Markdown overvi
 
 ![Portfolio comparing five projects across priorities, product, distribution and traction](docs/portfolio.png)
 
-Requires Kaneo’s plugin runtime. Tested with [commit 61cd1b3](https://github.com/usekaneo/kaneo/commit/61cd1b301a78a15abe322bfccdbdbc4931208438). Other builds labeled `2.50.0` may lack plugin support.
+Use the official [Kaneo nightly](https://github.com/usekaneo/kaneo/pkgs/container/kaneo) `ghcr.io/usekaneo/kaneo:nightly-61cd1b3` built from [commit 61cd1b3](https://github.com/usekaneo/kaneo/commit/61cd1b301a78a15abe322bfccdbdbc4931208438). Its plugin loader reports version `2.50.0`, which is why the package declares that exact engine. Stable releases 2.50.0, 2.52.0 and 2.53.0 lack the external plugin loader.
 
 ## Try it locally
 
@@ -17,7 +17,7 @@ if [ ! -f .env ]; then
   (umask 077 && printf 'PREVIEW_PASSWORD=%s\nPREVIEW_AUTH_SECRET=%s\n' \
     "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env)
 fi
-docker compose -f compose.preview.yaml up --build -d --wait
+docker compose -f compose.preview.yaml up -d --wait
 ```
 
 1. Create an account and workspace in [local Kaneo](http://127.0.0.1:18184).
@@ -34,10 +34,10 @@ docker compose -f compose.preview.yaml up --build -d --wait
 
 ## Install in an existing Kaneo instance
 
-Run `npm ci --ignore-scripts` and `npm pack` in this repository. Install the archive in your **Kaneo configuration directory**.
+Run the following in your **Kaneo configuration directory** with Node.js 24 or later.
 
 ```sh
-npm install --save-exact --ignore-scripts /path/to/quandelia-kaneo-portfolio-0.1.0.tgz
+npm install --save-exact --ignore-scripts @quandelia/kaneo-portfolio@0.1.0
 ```
 
 Create `kaneo.config.mjs` there. For an existing config, add the import and append `portfolio()` to the plugins list.
@@ -48,7 +48,13 @@ import portfolio from "@quandelia/kaneo-portfolio";
 export default { plugins: [portfolio()] };
 ```
 
-Set `KANEO_CONFIG` to the file’s path inside Kaneo. For Docker, mount the directory with its `node_modules` as `./my-kaneo:/kaneo:ro` and use `KANEO_CONFIG=/kaneo/kaneo.config.mjs`. Restart the API, reload Kaneo and enable Portfolio per workspace.
+Check the configuration from that directory without connecting to a database.
+
+```sh
+docker run --rm --network none -v "$PWD:/kaneo:ro" ghcr.io/usekaneo/kaneo:nightly-61cd1b3 kaneo plugin check
+```
+
+Mount the directory including `node_modules` read-only at `/kaneo` in the same Kaneo image. Set `KANEO_CONFIG=/kaneo/kaneo.config.mjs`. Restart the API, reload Kaneo and enable Portfolio in **Settings → Workspace → Plugins** for each workspace that needs it.
 
 ## Kaneo MCP
 
@@ -109,7 +115,7 @@ docker compose -f compose.preview.yaml up -d --force-recreate --no-deps --wait k
 With the build and `.env` ready, start a separate Kaneo instance on port 18185. Tests create disposable accounts and API keys. The last command removes the test database.
 
 ```sh
-PREVIEW_PORT=18185 docker compose -p kaneo-portfolio-checks -f compose.preview.yaml up --build -d --wait
+PREVIEW_PORT=18185 docker compose -p kaneo-portfolio-checks -f compose.preview.yaml up -d --wait
 npm run test:integration
 PREVIEW_PORT=18185 docker compose -p kaneo-portfolio-checks -f compose.preview.yaml down -v
 ```
@@ -122,6 +128,12 @@ PREVIEW_PORT=18185 docker compose -p kaneo-portfolio-checks -f compose.preview.y
 In the pinned Kaneo checkout, run `pnpm install --frozen-lockfile`. In `packages/plugin-sdk`, run `pnpm run build` and `npm pack --ignore-scripts`. The MIT-licensed `@kaneo/plugin-sdk@0.1.0` archive in `vendor/` is for development only.
 
 </details>
+
+## Releases
+
+Update the package version, lockfile and [changelog](CHANGELOG.md) together. Tag a reviewed commit on `production` as `vX.Y.Z`. CI checks the installed archive, stages it on npm and prepares a draft GitHub release. Approve the package on npm with 2FA before publishing the GitHub release.
+
+Report security issues through the [private reporting instructions](SECURITY.md).
 
 ## License
 

@@ -4,6 +4,7 @@ on:
   push:
     branches: [development, production]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -11,23 +12,29 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+          fetch-depth: 0
+      - name: Require a production commit for releases
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor HEAD origin/production
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Check, build and pack
-        run: npm pack --foreground-scripts --pack-destination "$RUNNER_TEMP"
+        run: |
+          mkdir "$RUNNER_TEMP/packages"
+          npm pack --foreground-scripts --pack-destination "$RUNNER_TEMP/packages"
       - name: Verify the installed package
         run: |
           mkdir "$RUNNER_TEMP/host"
           cd "$RUNNER_TEMP/host"
-          npm install --ignore-scripts --no-save "$RUNNER_TEMP"/quandelia-kaneo-portfolio-*.tgz
+          npm install --ignore-scripts --no-save "$RUNNER_TEMP"/packages/quandelia-kaneo-portfolio-*.tgz
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import portfolio from "@quandelia/kaneo-portfolio";
@@ -37,3 +44,15 @@ jobs:
           JS
           KANEO_API_URL=http://127.0.0.1:18185 KANEO_API_KEY=offline \
             node_modules/.bin/kaneo-portfolio mcp </dev/null
+          printf '%s\n' 'import portfolio from "@quandelia/kaneo-portfolio";' \
+            'export default { plugins: [portfolio()] };' > kaneo.config.mjs
+          docker run --rm --network none -v "$PWD:/kaneo:ro" \
+            ghcr.io/usekaneo/kaneo:nightly-61cd1b3@sha256:2e0d752d2d657f8632169b50c4d1eede15a584119636efd6981ceabd18328146 kaneo plugin check
+      - name: Save tested release archives
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error
+          retention-days: 7

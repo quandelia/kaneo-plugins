@@ -16,9 +16,7 @@ services:
       retries: 20
 
   kaneo:
-    build:
-      context: https://github.com/usekaneo/kaneo.git#61cd1b301a78a15abe322bfccdbdbc4931208438
-      dockerfile: Dockerfile.kaneo
+    image: ghcr.io/usekaneo/kaneo:nightly-61cd1b3@sha256:2e0d752d2d657f8632169b50c4d1eede15a584119636efd6981ceabd18328146
     depends_on:
       postgres:
         condition: service_healthy
