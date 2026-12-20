@@ -1,0 +1,140 @@
+/*
+ * Use Kaneo theme tokens in both color schemes.
+ */
+.kr-page, .kr-editor {
+  font-size: .875rem;
+  color: var(--foreground);
+  line-height: 1.5;
+}
+.kr-page {
+  padding: clamp(1rem, 2.2vw, 2rem);
+  height: 100%;
+  overflow: auto;
+  container-type: inline-size;
+}
+.kr-page header {
+  display: grid;
+  gap: 1.05rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.25rem;
+}
+.kr-flex, .kr-tabs, .kr-page label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.kr-page h1, .kr-tabs, .kr-editor footer button:first-child:not(:nth-last-child(2)) {
+  margin-right: auto;
+}
+.kr-page h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.025em; }
+.kr-page h2, .kr-editor h2 { font-size: 1rem; font-weight: 600; }
+.kr-page h2 { margin: 1.35rem 0 .65rem; }
+.kr-overdue::before {
+  content: "";
+  display: inline-block;
+  background: #e7a74f;
+  width: .56rem;
+  height: .56rem;
+  border-radius: 50%;
+  margin-right: .55rem;
+  vertical-align: .07em;
+}
+.kr-page output { display: block; }
+.kr-page p, .kr-page output, .kr-editor p { color: var(--muted-foreground); margin: 1rem 0; }
+.kr-page button:not(:disabled), .kr-page select, .kr-page label, .kr-page input:enabled { cursor: pointer; }
+.kr-page :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.kr-page :is(header button, select, dialog button, input[type=number]), .kr-tabs {
+  border-radius: .48rem;
+  border: 1px solid var(--border);
+  padding: 0 .8rem;
+  height: 2rem;
+  max-width: 100%;
+  background: var(--background);
+  color: var(--foreground);
+}
+.kr-page select { padding: 0 .45rem; }
+.kr-page input[type=checkbox] {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  appearance: none;
+  border: 1px solid var(--muted-foreground);
+  border-radius: .22rem;
+  display: grid;
+  place-content: center;
+}
+.kr-page input[type=checkbox]:checked {
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+.kr-page input[type=checkbox]:checked::after {
+  content: "";
+  width: .32rem;
+  height: .58rem;
+  border: solid var(--background);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.kr-page input:disabled:not(:checked) { opacity: .5; }
+.kr-tabs { gap: 0; padding: 0; height: auto; }
+.kr-page .kr-tabs button { border: 0; height: 1.9rem; padding: 0 1rem; }
+.kr-page header button { color: var(--muted-foreground); }
+.kr-page header button:hover, .kr-editor button:hover { background: var(--accent); }
+.kr-page header button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--foreground) 18%, var(--background));
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/*
+ * The native task button fills the row between the two independent actions.
+ */
+.kr-row { display: flex; align-items: center; padding: 0 .25rem; gap: .85rem; }
+.kr-row + .kr-row { border-top: 1px solid var(--border); }
+.kr-row:hover { background: color-mix(in srgb, var(--accent) 50%, transparent); }
+.kr-open {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 28%) 6rem;
+  gap: .75rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 2.45rem;
+  padding: .5rem 0 .5rem .3rem;
+  text-align: left;
+}
+.kr-name, .kr-ticket, .kr-editor p { overflow-wrap: anywhere; }
+.kr-page small, .kr-period, .kr-done { color: var(--muted-foreground); font-size: .8rem; }
+.kr-name small { margin-left: .75rem; white-space: normal; }
+.kr-done { text-decoration: line-through; font-size: inherit; }
+.kr-ticket { text-align: right; }
+.kr-period {
+  min-width: 1.6rem;
+  min-height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: .4rem;
+}
+.kr-upcoming .kr-period { width: 5.3rem; }
+.kr-period:enabled:hover { color: var(--foreground); background: var(--accent); }
+.kr-editor {
+  margin: auto;
+  width: min(23rem, 95vw);
+  background: var(--background);
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+}
+.kr-editor::backdrop { background: #0008; }
+.kr-editor :is(select,input) { flex: 1; }
+.kr-editor footer { justify-content: flex-end; margin-top: 1.25rem; }
+.kr-editor button[type=submit] { background: var(--foreground); color: var(--background); }
+@container (max-width: 42rem) {
+  .kr-row { gap: .45rem; }
+  .kr-open { grid-template-columns: 1fr auto; gap: .25rem; }
+  .kr-name { grid-column: 1 / -1; }
+  .kr-date, .kr-ticket { font-size: .75rem; color: var(--muted-foreground); }
+  .kr-page header .kr-flex { gap: .4rem; }
+  .kr-page header button { padding: 0 .5rem; }
+}
